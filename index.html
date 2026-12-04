@@ -20,8 +20,13 @@
   .row{display:grid;grid-template-columns:150px 1fr auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
   .row .chk{font-size:11px;color:#666;text-align:center;font-weight:normal;margin:0;white-space:nowrap}
   .row .chk input{display:block;margin:2px auto 0}
-  .x{border:1px solid #d7dce3;background:#fff;color:#999;border-radius:6px;width:30px;height:32px;font-size:15px;cursor:pointer;padding:0}
-  .x:hover{color:#c62828;border-color:#f0a9a9;background:#fff5f5}
+  .btns{display:flex;gap:4px}
+  .mini{border:1px solid #d7dce3;background:#fff;color:#888;border-radius:6px;width:28px;height:32px;font-size:13px;line-height:1;cursor:pointer;padding:0}
+  .mini:hover{background:#eef2f7;color:#222}
+  .mini:disabled{opacity:.3;cursor:default}
+  .mini:disabled:hover{background:#fff;color:#888}
+  .mini.del{font-size:15px}
+  .mini.del:hover{color:#c62828;border-color:#f0a9a9;background:#fff5f5}
   .add{width:100%;background:#fff;border:1px dashed #b9c2cd;color:#555;border-radius:6px;padding:9px;font-size:13px;cursor:pointer;font-weight:normal}
   .add:hover{background:#f4f7fa}
   .hint{font-size:11.5px;color:#777;margin-top:10px}
@@ -57,9 +62,11 @@
     <div id="rows"></div>
     <button type="button" class="add" id="addrow">+ Add a line</button>
     <p class="hint">
-      Change any label, or leave a value empty and that line disappears. <b>Link</b> makes the value clickable.
+      Change any label, or leave a value empty and that line disappears. <b>Link</b> makes the value clickable:
+      a phone number dials, an email opens a new message, a web address opens the site, and any other text
+      opens on Google Maps, which is how the office address works.
       <b>Same line</b> puts the field beside the one above it, the way WeChat sits next to the mobile number.
-      Phone and email links are shown in blue, website links in the brighter blue used in the current signature.
+      Use the <b>&uarr;</b> and <b>&darr;</b> buttons to move a line up or down.
     </p>
   </div>
 
@@ -124,7 +131,7 @@ var rows = [
   {label:"Tel",        value:"+880-2-7790063",    link:false, same:false},
   {label:"Email",      value:"",                  link:true,  same:false},
   {label:"Web",        value:"www.dbl-group.com", link:true,  same:false},
-  {label:"",           value:"Jinnat Complex, Sharodagonj, Kashimpur, Gazipur-1700, Bangladesh", link:false, same:false}
+  {label:"",           value:"Jinnat Complex, Sharodagonj, Kashimpur, Gazipur-1700, Bangladesh", link:true,  same:false}
 ];
 
 function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
@@ -136,8 +143,9 @@ function autoHref(v){
   if(low.indexOf("http://") === 0 || low.indexOf("https://") === 0) return v;
   if(low.indexOf("www.") === 0) return "https://" + v;
   var digits = v.replace(/[^0-9]/g, "");
-  if(digits.length >= 6) return "tel:" + v.replace(/[^0-9+]/g, "");
-  return null;
+  var phoneish = v.replace(/[^0-9+() -]/g, "");
+  if(digits.length >= 6 && phoneish === v) return "tel:" + v.replace(/[^0-9+]/g, "");
+  return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(v);
 }
 
 function fieldHtml(r){
@@ -147,7 +155,7 @@ function fieldHtml(r){
   var out = lab ? "<b>" + esc(lab) + ":</b>" + (lab === "WeChat" ? "" : " ") : "";
   var href = r.link ? autoHref(v) : null;
   var col = (href && href.toLowerCase().indexOf("http") === 0) ? LINKWEB : LINK;
-  out += href ? '<a href="' + esc(href) + '" style="color:' + col + ';text-decoration:underline;">' + esc(v) + "</a>" : esc(v);
+  out += href ? '<a href="' + esc(href) + '" style="color:' + col + ';text-decoration:none;">' + esc(v) + "</a>" : esc(v);
   return out;
 }
 
@@ -205,13 +213,33 @@ function drawRows(){
     c2.onchange = function(){ r.same = c2.checked; refresh(); };
     l2.appendChild(c2);
 
+    var g = document.createElement("div"); g.className = "btns";
+
+    var up = document.createElement("button");
+    up.type = "button"; up.className = "mini"; up.textContent = "↑"; up.title = "Move this line up";
+    up.disabled = (i === 0);
+    up.onclick = function(){ move(i, -1); };
+
+    var dn = document.createElement("button");
+    dn.type = "button"; dn.className = "mini"; dn.textContent = "↓"; dn.title = "Move this line down";
+    dn.disabled = (i === rows.length - 1);
+    dn.onclick = function(){ move(i, 1); };
+
     var x = document.createElement("button");
-    x.type = "button"; x.className = "x"; x.textContent = "×"; x.title = "Remove this line";
+    x.type = "button"; x.className = "mini del"; x.textContent = "×"; x.title = "Remove this line";
     x.onclick = function(){ rows.splice(i, 1); drawRows(); refresh(); };
 
-    d.appendChild(lab); d.appendChild(v); d.appendChild(l1); d.appendChild(l2); d.appendChild(x);
+    g.appendChild(up); g.appendChild(dn); g.appendChild(x);
+    d.appendChild(lab); d.appendChild(v); d.appendChild(l1); d.appendChild(l2); d.appendChild(g);
     box.appendChild(d);
   });
+}
+
+function move(i, step){
+  var t = i + step;
+  if(t < 0 || t >= rows.length) return;
+  var tmp = rows[i]; rows[i] = rows[t]; rows[t] = tmp;
+  drawRows(); refresh();
 }
 
 function refresh(){
