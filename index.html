@@ -121,8 +121,7 @@ var LOGO_W = 98;
 /* ---- measured from the existing signature ---- */
 var FONT = "font-family:'Times New Roman',Times,serif;font-size:13.5px;line-height:19.5px;";
 var TEXT = "#222222";
-var LINK = "#1155CC";
-var LINKWEB = "#0000FF";
+var LINK = "#1F3864";
 var BAR  = "#195F37";
 
 var rows = [
@@ -154,7 +153,7 @@ function fieldHtml(r){
   var lab = String(r.label||"").trim();
   var out = lab ? "<b>" + esc(lab) + ":</b>" + (lab === "WeChat" ? "" : " ") : "";
   var href = r.link ? autoHref(v) : null;
-  var col = (href && href.toLowerCase().indexOf("http") === 0) ? LINKWEB : LINK;
+  var col = (href && href.indexOf("https://www.google.com/maps") === 0) ? TEXT : LINK;
   out += href ? '<a href="' + esc(href) + '" style="color:' + col + ';text-decoration:none;">' + esc(v) + "</a>" : esc(v);
   return out;
 }
