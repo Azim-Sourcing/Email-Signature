@@ -13,118 +13,225 @@
   .sub{font-size:13px;color:#555;margin:0 0 20px}
   .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:18px 20px;margin-bottom:18px}
   .card h2{font-size:15px;color:var(--navy);margin:0 0 14px;padding-bottom:6px;border-bottom:2px solid var(--green)}
-  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px}
-  .full{grid-column:1/-1}
   label{display:block;font-size:12px;font-weight:bold;color:#444;margin-bottom:4px}
-  input{width:100%;padding:9px 10px;border:1px solid #bfc5cf;border-radius:6px;font-size:14px}
-  input:focus{outline:2px solid #8CC63F;border-color:#8CC63F}
+  input[type=text]{width:100%;padding:9px 10px;border:1px solid #bfc5cf;border-radius:6px;font-size:14px}
+  input[type=text]:focus{outline:2px solid #8CC63F;border-color:#8CC63F}
+  .fld{margin-bottom:12px}
+  .row{display:grid;grid-template-columns:150px 1fr auto auto auto;gap:8px;align-items:center;margin-bottom:8px}
+  .row .chk{font-size:11px;color:#666;text-align:center;font-weight:normal;margin:0;white-space:nowrap}
+  .row .chk input{display:block;margin:2px auto 0}
+  .x{border:1px solid #d7dce3;background:#fff;color:#999;border-radius:6px;width:30px;height:32px;font-size:15px;cursor:pointer;padding:0}
+  .x:hover{color:#c62828;border-color:#f0a9a9;background:#fff5f5}
+  .add{width:100%;background:#fff;border:1px dashed #b9c2cd;color:#555;border-radius:6px;padding:9px;font-size:13px;cursor:pointer;font-weight:normal}
+  .add:hover{background:#f4f7fa}
   .hint{font-size:11.5px;color:#777;margin-top:10px}
-  button{background:var(--green);color:#fff;border:0;border-radius:6px;padding:11px 20px;font-size:15px;font-weight:bold;cursor:pointer}
-  button:hover{background:#134a2b}
-  button.done{background:#2e7d32}
+  button.go{background:var(--green);color:#fff;border:0;border-radius:6px;padding:11px 20px;font-size:15px;font-weight:bold;cursor:pointer}
+  button.go:hover{background:#134a2b}
+  button.go.done{background:#2e7d32}
+  button.help{background:#fff;color:var(--navy);border:1px solid #bfc5cf;border-radius:6px;padding:11px 18px;font-size:14px;font-weight:bold;cursor:pointer;margin-left:8px}
+  button.help:hover{background:#f0f3f7}
+  .msg{font-size:13px;margin-left:10px;color:#2e7d32;font-weight:bold}
   .preview{overflow-x:auto;padding:6px 2px}
+  #helpbox{display:none;margin-top:14px;border-top:1px solid var(--line);padding-top:14px}
+  #helpbox h3{font-size:13px;color:var(--navy);margin:14px 0 6px}
+  #helpbox h3:first-child{margin-top:0}
   ol{font-size:13px;line-height:1.7;margin:0;padding-left:20px}
   code{background:#eef1f5;padding:1px 5px;border-radius:4px}
-  .msg{font-size:13px;margin-left:10px;color:#2e7d32;font-weight:bold}
-  @media(max-width:560px){.grid{grid-template-columns:1fr}}
+  @media(max-width:560px){.row{grid-template-columns:1fr 1fr auto auto auto}}
 </style>
 </head>
 <body>
 <div class="wrap">
   <h1>DBL Email Signature Setup</h1>
-  <p class="sub">Fill in your details, click Copy, then paste into Gmail or Outlook. Any field left blank is left out.</p>
+  <p class="sub">Fill in your details, click Copy Signature, then paste it into Gmail or Outlook.</p>
 
   <div class="card">
     <h2>1. Your information</h2>
-    <div class="grid">
-      <div class="full"><label for="name">Name</label><input id="name" placeholder="Firoz Ahmed"></div>
-      <div class="full"><label for="designation">Designation</label><input id="designation" placeholder="Deputy General Manager | Sourcing -RMG &amp; Lingerie"></div>
-      <div><label for="mobile">Mobile / WhatsApp</label><input id="mobile" placeholder="+8801335202446"></div>
-      <div><label for="wechat">WeChat ID</label><input id="wechat" placeholder="firozscm"></div>
-      <div><label for="ext">Ext</label><input id="ext" placeholder="511"></div>
-      <div><label for="email">Email</label><input id="email" type="email" placeholder="name@dbl-group.com"></div>
-    </div>
-    <p class="hint">Logo, company telephone, website and address are fixed for everyone and cannot be changed here.</p>
+    <div class="fld"><label for="closing">Closing line</label><input type="text" id="closing" value="Thanks &amp; Best Regards"></div>
+    <div class="fld"><label for="name">Name</label><input type="text" id="name" placeholder="Firoz Ahmed"></div>
+    <div class="fld" style="margin-bottom:0"><label for="designation">Designation</label><input type="text" id="designation" placeholder="Deputy General Manager | Sourcing -RMG &amp; Lingerie"></div>
   </div>
 
   <div class="card">
-    <h2>2. Preview</h2>
+    <h2>2. Contact lines</h2>
+    <div id="rows"></div>
+    <button type="button" class="add" id="addrow">+ Add a line</button>
+    <p class="hint">
+      Change any label, or leave a value empty and that line disappears. <b>Link</b> makes the value clickable.
+      <b>Same line</b> puts the field beside the one above it, the way WeChat sits next to the mobile number.
+      Phone and email links are shown in blue, website links in the brighter blue used in the current signature.
+    </p>
+  </div>
+
+  <div class="card">
+    <h2>3. Preview</h2>
     <div class="preview" id="preview"></div>
+    <p class="hint">The logo and its link to www.dbl-group.com are the same for everyone and cannot be edited.</p>
   </div>
 
   <div class="card">
-    <h2>3. Copy and paste</h2>
-    <p style="margin-top:0"><button type="button" id="copy">Copy Signature</button><span class="msg" id="msg"></span></p>
-    <ol>
-      <li>Click <b>Copy Signature</b> above.</li>
-      <li>Open Gmail, click the gear icon, then <b>See all settings</b>.</li>
-      <li>Scroll to <b>Signature</b>, click <b>Create new</b> (or select your old one), and click inside the box.</li>
-      <li>Delete the old text, then press <code>Ctrl + V</code> to paste. The logo and the links stay live.</li>
-      <li>Set it for new emails and for replies, then click <b>Save Changes</b> at the bottom.</li>
-    </ol>
-    <p class="hint">Outlook: File &rarr; Options &rarr; Mail &rarr; Signatures, then paste in the same way.</p>
+    <h2>4. Copy and paste</h2>
+    <p style="margin:0"><button type="button" class="go" id="copy">Copy Signature</button><button type="button" class="help" id="helpbtn">Help</button><span class="msg" id="msg"></span></p>
+    <div id="helpbox">
+      <h3>Gmail</h3>
+      <ol>
+        <li>Click <b>Copy Signature</b> above.</li>
+        <li>Open Gmail, click the gear icon, then <b>See all settings</b>.</li>
+        <li>Scroll to <b>Signature</b>, click <b>Create new</b>, or select the signature you already have.</li>
+        <li>Click inside the box, delete the old text, then press <code>Ctrl + V</code> to paste.</li>
+        <li>Under the box, set it for <b>new emails</b> and for <b>replies/forwards</b>.</li>
+        <li>Scroll to the bottom and click <b>Save Changes</b>.</li>
+      </ol>
+      <h3>Outlook, desktop app</h3>
+      <ol>
+        <li>Click <b>Copy Signature</b> above.</li>
+        <li>Go to <b>File</b>, <b>Options</b>, <b>Mail</b>, then click <b>Signatures</b>.</li>
+        <li>Click <b>New</b>, give it a name, then click in the editing box and press <code>Ctrl + V</code>.</li>
+        <li>On the right, choose it for <b>New messages</b> and <b>Replies/forwards</b>.</li>
+        <li>Click <b>OK</b>.</li>
+      </ol>
+      <h3>Outlook on the web</h3>
+      <ol>
+        <li>Click <b>Copy Signature</b> above.</li>
+        <li>Click the gear icon, then <b>Mail</b>, then <b>Compose and reply</b>.</li>
+        <li>Click in the signature box and press <code>Ctrl + V</code>.</li>
+        <li>Tick the two boxes to use it on new messages and replies, then click <b>Save</b>.</li>
+      </ol>
+      <h3>If the paste loses its formatting</h3>
+      <ol>
+        <li>Select the signature in the Preview above with your mouse.</li>
+        <li>Press <code>Ctrl + C</code>, then paste it again.</li>
+      </ol>
+    </div>
   </div>
 </div>
 
 <script>
-/* ---- fixed for the whole company: edit here, nowhere else ---- */
-var LOGO  = "https://www.dbl-group.com/uploads/images/general/2026/04/DBL-Group-logo-1776333976933-492524446.png";
-var SITE  = "https://www.dbl-group.com";
-var TEL   = "+880-2-7790063";
-var ADDR  = "Jinnat Complex, Sharodagonj, Kashimpur, Gazipur-1700, Bangladesh";
-var CLOSE = "Thanks & Best Regards";
-/* ---- measured from the existing signature ---- */
-var FONT  = "font-family:'Times New Roman',Times,serif;font-size:13.5px;line-height:19.5px;";
-var TEXT  = "#222222";
-var LINK  = "#1155CC";
-var BAR   = "#195F37";
+/* ---- same for everyone ---- */
+var LOGO   = "https://www.dbl-group.com/uploads/images/general/2026/04/DBL-Group-logo-1776333976933-492524446.png";
+var SITE   = "https://www.dbl-group.com";
 var LOGO_W = 98;
+/* ---- measured from the existing signature ---- */
+var FONT = "font-family:'Times New Roman',Times,serif;font-size:13.5px;line-height:19.5px;";
+var TEXT = "#222222";
+var LINK = "#1155CC";
+var LINKWEB = "#0000FF";
+var BAR  = "#195F37";
 
-function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+var rows = [
+  {label:"Mo/ W. App", value:"",                  link:true,  same:false},
+  {label:"WeChat",     value:"",                  link:false, same:true },
+  {label:"Tel",        value:"+880-2-7790063",    link:false, same:false},
+  {label:"Email",      value:"",                  link:true,  same:false},
+  {label:"Web",        value:"www.dbl-group.com", link:true,  same:false},
+  {label:"",           value:"Jinnat Complex, Sharodagonj, Kashimpur, Gazipur-1700, Bangladesh", link:false, same:false}
+];
+
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
 function val(id){return document.getElementById(id).value.trim();}
-function a(href,text){return '<a href="'+esc(href)+'" style="color:'+LINK+';text-decoration:underline;">'+esc(text)+'</a>';}
 
-function buildSignature(d){
-  var rows = [];
-
-  if(d.name)        rows.push('<div style="font-weight:bold;">'+esc(d.name)+'</div>');
-  if(d.designation) rows.push('<div>'+esc(d.designation)+'</div>');
-
-  var mob = d.mobile ? '<b>Mo/ W. App:</b> '+a("tel:"+d.mobile.replace(/[^0-9+]/g,""), d.mobile) : "";
-  var wec = d.wechat ? '<b>WeChat:</b>'+esc(d.wechat) : "";
-  if(mob && wec)      rows.push('<div>'+mob+' |'+wec+'</div>');
-  else if(mob || wec) rows.push('<div>'+(mob||wec)+'</div>');
-
-  rows.push('<div><b>Tel:</b> '+TEL+(d.ext ? ', Ext: '+esc(d.ext) : '')+'</div>');
-  if(d.email) rows.push('<div><b>Email:</b> '+a("mailto:"+d.email, d.email)+'</div>');
-  rows.push('<div><b>Web:</b> '+a(SITE,"www.dbl-group.com")+'</div>');
-  rows.push('<div>'+esc(ADDR)+'</div>');
-
-  return '<div style="'+FONT+'color:'+TEXT+';padding-bottom:14px;">'+esc(CLOSE)+'</div>'+
-  '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;'+FONT+'color:'+TEXT+';"><tr>'+
-    '<td valign="middle" style="vertical-align:middle;padding:0 24px 0 0;">'+
-      '<a href="'+SITE+'" target="_blank" style="text-decoration:none;border:0;">'+
-        '<img src="'+LOGO+'" alt="DBL Group" width="'+LOGO_W+'" style="display:block;border:0;width:'+LOGO_W+'px;height:auto;">'+
-      '</a></td>'+
-    '<td valign="middle" style="vertical-align:middle;border-left:3px solid '+BAR+';padding:0 0 0 16px;'+FONT+'color:'+TEXT+';">'+
-      rows.join('')+
-    '</td>'+
-  '</tr></table>';
+function autoHref(v){
+  var low = v.toLowerCase();
+  if(v.indexOf("@") > -1 && v.indexOf(" ") < 0) return "mailto:" + v;
+  if(low.indexOf("http://") === 0 || low.indexOf("https://") === 0) return v;
+  if(low.indexOf("www.") === 0) return "https://" + v;
+  var digits = v.replace(/[^0-9]/g, "");
+  if(digits.length >= 6) return "tel:" + v.replace(/[^0-9+]/g, "");
+  return null;
 }
 
-function data(){
-  return {name:val("name"),designation:val("designation"),mobile:val("mobile"),
-          wechat:val("wechat"),ext:val("ext"),email:val("email")};
+function fieldHtml(r){
+  var v = String(r.value||"").trim();
+  if(!v) return "";
+  var lab = String(r.label||"").trim();
+  var out = lab ? "<b>" + esc(lab) + ":</b>" + (lab === "WeChat" ? "" : " ") : "";
+  var href = r.link ? autoHref(v) : null;
+  var col = (href && href.toLowerCase().indexOf("http") === 0) ? LINKWEB : LINK;
+  out += href ? '<a href="' + esc(href) + '" style="color:' + col + ';text-decoration:underline;">' + esc(v) + "</a>" : esc(v);
+  return out;
 }
+
+function buildSignature(name){
+  var lines = [];
+  if(name)            lines.push('<div style="font-weight:bold;">' + esc(name) + "</div>");
+  if(val("designation")) lines.push("<div>" + esc(val("designation")) + "</div>");
+
+  var parts = [];
+  for(var i = 0; i < rows.length; i++){
+    var h = fieldHtml(rows[i]);
+    if(!h) continue;
+    if(rows[i].same && parts.length) parts[parts.length-1] += " |" + h;
+    else parts.push(h);
+  }
+  for(var j = 0; j < parts.length; j++) lines.push("<div>" + parts[j] + "</div>");
+
+  var close = val("closing");
+  var head = close ? '<div style="' + FONT + "color:" + TEXT + ';padding-bottom:14px;">' + esc(close) + "</div>" : "";
+
+  return head +
+  '<table cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;' + FONT + "color:" + TEXT + ';"><tr>' +
+    '<td valign="middle" style="vertical-align:middle;padding:0 24px 0 0;">' +
+      '<a href="' + SITE + '" target="_blank" style="text-decoration:none;border:0;">' +
+        '<img src="' + LOGO + '" alt="DBL Group" width="' + LOGO_W + '" style="display:block;border:0;width:' + LOGO_W + 'px;height:auto;">' +
+      "</a></td>" +
+    '<td valign="middle" style="vertical-align:middle;border-left:3px solid ' + BAR + ";padding:0 0 0 16px;" + FONT + "color:" + TEXT + ';">' +
+      lines.join("") +
+    "</td>" +
+  "</tr></table>";
+}
+
+function drawRows(){
+  var box = document.getElementById("rows");
+  box.innerHTML = "";
+  rows.forEach(function(r, i){
+    var d = document.createElement("div");
+    d.className = "row";
+
+    var lab = document.createElement("input");
+    lab.type = "text"; lab.placeholder = "Label"; lab.value = r.label;
+    lab.oninput = function(){ r.label = lab.value; refresh(); };
+
+    var v = document.createElement("input");
+    v.type = "text"; v.placeholder = "Value"; v.value = r.value;
+    v.oninput = function(){ r.value = v.value; refresh(); };
+
+    var l1 = document.createElement("label"); l1.className = "chk"; l1.textContent = "Link";
+    var c1 = document.createElement("input"); c1.type = "checkbox"; c1.checked = !!r.link;
+    c1.onchange = function(){ r.link = c1.checked; refresh(); };
+    l1.appendChild(c1);
+
+    var l2 = document.createElement("label"); l2.className = "chk"; l2.textContent = "Same line";
+    var c2 = document.createElement("input"); c2.type = "checkbox"; c2.checked = !!r.same;
+    c2.onchange = function(){ r.same = c2.checked; refresh(); };
+    l2.appendChild(c2);
+
+    var x = document.createElement("button");
+    x.type = "button"; x.className = "x"; x.textContent = "×"; x.title = "Remove this line";
+    x.onclick = function(){ rows.splice(i, 1); drawRows(); refresh(); };
+
+    d.appendChild(lab); d.appendChild(v); d.appendChild(l1); d.appendChild(l2); d.appendChild(x);
+    box.appendChild(d);
+  });
+}
+
 function refresh(){
-  var d = data();
-  if(!d.name) d.name = "Your Name";
-  document.getElementById("preview").innerHTML = buildSignature(d);
+  var n = val("name") || "Your Name";
+  document.getElementById("preview").innerHTML = buildSignature(n);
 }
-["name","designation","mobile","wechat","ext","email"].forEach(function(id){
+
+document.getElementById("addrow").onclick = function(){
+  rows.push({label:"", value:"", link:false, same:false});
+  drawRows(); refresh();
+};
+["closing","name","designation"].forEach(function(id){
   document.getElementById(id).addEventListener("input", refresh);
 });
-refresh();
+document.getElementById("helpbtn").onclick = function(){
+  var h = document.getElementById("helpbox");
+  var open = h.style.display === "block";
+  h.style.display = open ? "none" : "block";
+  this.textContent = open ? "Help" : "Hide help";
+};
 
 function copyBySelection(){
   var r = document.createRange();
@@ -136,17 +243,16 @@ function copyBySelection(){
   return ok;
 }
 function showDone(ok){
-  var btn = document.getElementById("copy"), msg = document.getElementById("msg");
-  if(ok){ btn.classList.add("done"); btn.textContent = "Copied!";
-          msg.style.color = "#2e7d32"; msg.textContent = "Now paste it into your signature box (Ctrl + V)."; }
-  else  { msg.style.color = "#c62828";
-          msg.textContent = "Copy failed. Select the preview with the mouse and press Ctrl + C."; }
-  setTimeout(function(){ btn.classList.remove("done"); btn.textContent = "Copy Signature"; msg.textContent = ""; }, 4000);
+  var b = document.getElementById("copy"), m = document.getElementById("msg");
+  if(ok){ b.classList.add("done"); b.textContent = "Copied!";
+          m.style.color = "#2e7d32"; m.textContent = "Now paste it into your signature box."; }
+  else  { m.style.color = "#c62828"; m.textContent = "Copy failed. Select the preview and press Ctrl + C."; }
+  setTimeout(function(){ b.classList.remove("done"); b.textContent = "Copy Signature"; m.textContent = ""; }, 4000);
 }
-document.getElementById("copy").addEventListener("click", function(){
-  var d = data();
-  if(!d.name){ alert("Please enter your name first."); return; }
-  var html = buildSignature(d);
+document.getElementById("copy").onclick = function(){
+  var n = val("name");
+  if(!n){ alert("Please enter your name first."); return; }
+  var html = buildSignature(n);
   var plain = document.getElementById("preview").innerText;
   if(navigator.clipboard && window.ClipboardItem){
     navigator.clipboard.write([ new ClipboardItem({
@@ -154,7 +260,10 @@ document.getElementById("copy").addEventListener("click", function(){
       "text/plain": new Blob([plain], {type:"text/plain"})
     })]).then(function(){ showDone(true); }, function(){ showDone(copyBySelection()); });
   } else { showDone(copyBySelection()); }
-});
+};
+
+drawRows();
+refresh();
 </script>
 </body>
 </html>
